@@ -18,7 +18,7 @@ export const profile: Profile = {
   program: "B.Sc. Computer Science",
   since: 2024,
   focus: ["Web application security", "Detection & incident response", "Security tooling"],
-  tools: ["Python", "Linux", "Burp Suite", "Wazuh", "Splunk", "Wireshark", "Docker", "Git"],
+  tools: ["Python", "Linux", "Burp Suite", "Splunk", "Sysmon", "Wazuh", "Metasploit", "Docker", "Git"],
   status: "Open to internship",
   email: "",
   phone: { display: "+62 812-4696-7728", e164: "6281246967728" },
@@ -39,8 +39,8 @@ export const pillars: Pillar[] = [
   {
     key: "Detect",
     title: "Detection & response",
-    text: "A home lab with Wazuh and Splunk where I generate attacks and read what the logs and alerts say about them, following the incident response lifecycle.",
-    tools: ["Wazuh", "Splunk", "Wireshark"],
+    text: "A SIEM home lab where I run the attack myself (SSH brute force, encoded PowerShell, an RCE to persistence), then catch it in Splunk, map it to ATT&CK and tune the detection.",
+    tools: ["Splunk", "Sysmon", "Wazuh"],
   },
   {
     key: "Build",
@@ -124,6 +124,28 @@ export const projects: Project[] = [
     stack: ["Python", "Flask", "Docker", "Apache", "Burp Suite", "Regex"],
     links: [{ label: "Challenges & writeups", href: "https://github.com/dhio0/ctf-challenge-authoring" }],
     showcase: "registry",
+  },
+  {
+    slug: "siem-lab",
+    code: "004",
+    title: "SIEM lab",
+    tagline: "An attack-and-detect home lab: I run the attack, then catch it in Splunk.",
+    year: "2026",
+    kind: "Detection engineering · Splunk · Sysmon",
+    problem:
+      "A detection query looks right on paper. Whether it actually catches an attack, and what else it catches by mistake, only shows up in real telemetry from a real attack.",
+    approach:
+      "Three isolated VMs: Kali as the attacker, a Windows 11 endpoint with Sysmon and PowerShell Script Block Logging, and Ubuntu running Splunk Enterprise fed by Universal Forwarders. For each scenario I run the attack, rebuild it from the logs, write the detection in SPL, map it to MITRE ATT&CK, tune out false positives, and write down what the lab did and did not prove.",
+    evidence: [
+      "SSH brute force: 152 failed logins then a success from one IP, caught by a failed-then-succeeded correlation",
+      "Encoded PowerShell: Sysmon 1, 3 and 11 tied together by ProcessGuid; Script Block Logging recovered the decoded command",
+      "HFS RCE (CVE-2024-23692) to Run-key persistence, rebuilt as a six-step timeline and proven by re-logon",
+      "Correlation rule tuned from 5 Run-key writes down to the single malicious one",
+      "Each write-up states its limits, e.g. Defender blocked the staged payload, so no full shell is claimed",
+    ],
+    stack: ["Splunk", "SPL", "Sysmon", "Kali Linux", "Hydra", "Metasploit", "MITRE ATT&CK"],
+    links: [{ label: "Write-ups", href: "https://github.com/dhio0/siem-lab" }],
+    showcase: "siem",
   },
 ];
 
@@ -222,6 +244,7 @@ const P = (label: string, slug: string) => ({ label, kind: "project" as const, h
 const LAB = { label: "Home lab", kind: "lab" as const };
 const GCERT = { label: "Google certificate", kind: "cert" as const, href: "#credentials" };
 const CSC = { label: "CSC R&D", kind: "org" as const, href: "#record" };
+const SIEM = P("SIEM lab", "siem-lab");
 
 export const skills: SkillGroup[] = [
   {
@@ -231,6 +254,7 @@ export const skills: SkillGroup[] = [
       { name: "Web application security", evidence: [P("CTF challenges", "ctf-challenges"), P("webxplo", "webxplo"), CSC] },
       { name: "Penetration testing & vulnerability assessment", evidence: [CSC, GCERT] },
       { name: "Burp Suite", evidence: [P("Registry & Furab", "ctf-challenges")] },
+      { name: "Metasploit · Hydra", evidence: [SIEM] },
       { name: "Capture the Flag", evidence: [CSC, P("CTF challenges", "ctf-challenges")] },
     ],
   },
@@ -238,11 +262,11 @@ export const skills: SkillGroup[] = [
     group: "Defense",
     note: "Detecting attacks and explaining them",
     skills: [
-      { name: "Incident response & digital forensics", evidence: [P("webforensics", "webforensics"), GCERT] },
-      { name: "Log analysis & threat detection", evidence: [P("webforensics", "webforensics"), LAB] },
+      { name: "Detection engineering · Splunk SPL", evidence: [SIEM, GCERT] },
+      { name: "Endpoint telemetry · Sysmon & PowerShell logs", evidence: [SIEM] },
+      { name: "Incident response & digital forensics", evidence: [P("webforensics", "webforensics"), SIEM, GCERT] },
+      { name: "MITRE ATT&CK mapping", evidence: [SIEM, P("webforensics", "webforensics")] },
       { name: "SIEM · Wazuh", evidence: [P("webforensics", "webforensics"), LAB] },
-      { name: "SIEM · Splunk", evidence: [LAB, GCERT] },
-      { name: "Network traffic analysis · Wireshark", evidence: [GCERT] },
       { name: "NIST CSF & risk management", evidence: [GCERT] },
     ],
   },
@@ -251,7 +275,7 @@ export const skills: SkillGroup[] = [
     note: "What the tools and labs are made of",
     skills: [
       { name: "Python", evidence: [P("webforensics", "webforensics"), P("webxplo", "webxplo"), P("Registry", "ctf-challenges")] },
-      { name: "Linux & Bash", evidence: [LAB, CSC, P("webforensics", "webforensics")] },
+      { name: "Linux & Bash", evidence: [SIEM, CSC, P("webforensics", "webforensics")] },
       { name: "Docker", evidence: [P("Registry", "ctf-challenges"), P("webforensics lab", "webforensics")] },
       { name: "Git & GitHub", evidence: [{ label: "Every project", kind: "project", href: "https://github.com/dhio0" }] },
       { name: "Java · C++", evidence: [{ label: "BNCC course", kind: "course", href: "#credentials" }, { label: "BINUS", kind: "course" }] },

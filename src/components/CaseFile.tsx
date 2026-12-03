@@ -7,6 +7,7 @@ import { useRef } from "react";
 import type { Project } from "@/lib/types";
 import { DrawLine, Reveal, ease } from "./motion";
 import { RegistryShowcase, WebforensicsShowcase } from "./Showcases";
+import { SiemShowcase } from "./SiemShowcase";
 
 export function CaseFile({ project }: { project: Project }) {
   return (
@@ -37,6 +38,7 @@ export function CaseFile({ project }: { project: Project }) {
 
       {project.showcase === "webforensics" && <WebforensicsShowcase />}
       {project.showcase === "registry" && <RegistryShowcase />}
+      {project.showcase === "siem" && <SiemShowcase />}
 
       <div className={`grid gap-12 md:grid-cols-12 md:gap-10 ${project.showcase ? "mt-16 md:mt-24" : "mt-10"}`}>
         <aside className="md:col-span-4">

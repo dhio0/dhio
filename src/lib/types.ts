@@ -47,7 +47,7 @@ export type Project = {
   stack: string[];
   links: Link[];
   /** Full-width interactive showcase built from my own screenshots. */
-  showcase?: "webforensics" | "registry" | null;
+  showcase?: "webforensics" | "registry" | "siem" | null;
   /** Optional ordered steps drawn as a pipeline. */
   pipeline?: { name: string; note: string }[] | null;
   /** Screenshot for projects added later without a hand-built showcase. */
