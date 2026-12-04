@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 :root {
   --paper: #f2f0ea;
   --paper-2: #e8e5dc;
@@ -9,22 +7,12 @@
   --ink-2: #4a4840;
   --ink-3: #85827a;
   --line: #d4d0c4;
-  --accent: #d4431c;
-  --accent-soft: #f3d9cf;
+  --accent: #2b54f0;
+  --accent-soft: #dde4ff;
+  --accent-2: #19b8d8;
   color-scheme: light;
 }
 
-.dark {
-  --paper: #0f0f0d;
-  --paper-2: #191915;
-  --ink: #edebe4;
-  --ink-2: #a9a69b;
-  --ink-3: #6c6a62;
-  --line: #2b2a25;
-  --accent: #ff6b3d;
-  --accent-soft: #3a1d12;
-  color-scheme: dark;
-}
 
 @theme inline {
   --color-paper: var(--paper);
@@ -35,6 +23,7 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
   --font-display: var(--font-archivo), var(--font-plex-sans), sans-serif;
@@ -48,10 +37,7 @@
  */
 
 html {
-  /* Static dot grid instead of a per-frame canvas. */
   background-color: var(--paper);
-  background-image: radial-gradient(color-mix(in oklab, var(--ink) 13%, transparent) 1px, transparent 1.3px);
-  background-size: 26px 26px;
   /* Mobile browsers widen the layout viewport for any horizontal overflow
      (even a tilted 3D panel) unless the root clips it as well as body. */
   overflow-x: clip;
@@ -64,13 +50,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-/* Home is one fixed screen. */
-html.no-scroll,
-html.no-scroll body {
-  overflow: hidden;
-  height: 100%;
 }
 
 ::selection {
@@ -272,9 +251,6 @@ html.lenis body {
     linear-gradient(to bottom, #000 55%, transparent);
   mask-composite: intersect;
 }
-.dark .mirror-figure {
-  opacity: 0.28;
-}
 
 /* Pulse: a ring that scales and fades (compositor only). */
 @layer components {
@@ -331,5 +307,213 @@ html.lenis body {
   .caret,
   .hx:hover {
     animation: none;
+  }
+}
+
+/* ---------- Ambient background: liquid light behind frosted glass ---------- */
+/* Blobs are soft radial gradients (no filter) moved with transform only. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient .blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  animation: drift var(--d, 60s) ease-in-out infinite alternate;
+}
+.ambient .b1 {
+  width: 72vmax;
+  height: 72vmax;
+  left: -18vmax;
+  top: -26vmax;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 26%, transparent) 0%, transparent 62%);
+  --d: 46s;
+}
+.ambient .b2 {
+  width: 64vmax;
+  height: 64vmax;
+  right: -22vmax;
+  top: 8vh;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent-2) 22%, transparent) 0%, transparent 62%);
+  --d: 58s;
+  animation-delay: -12s;
+}
+.ambient .b3 {
+  width: 56vmax;
+  height: 56vmax;
+  left: 22vw;
+  bottom: -34vmax;
+  background: radial-gradient(circle, rgb(150 120 255 / 0.16) 0%, transparent 62%);
+  --d: 52s;
+  animation-delay: -30s;
+}
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6vmax, 4vmax, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-4vmax, 7vmax, 0) scale(0.96);
+  }
+}
+/* Fine dot grid, fading out towards the edges. */
+.ambient .dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 16%, transparent) 1px, transparent 1.3px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 30%, transparent 100%);
+}
+/* A thin light line that drifts down the screen now and then. */
+.ambient .sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 45%, transparent) 50%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: sweep 14s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes sweep {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  45% {
+    opacity: 0.6;
+  }
+  55%,
+  100% {
+    transform: translate3d(0, 110vh, 0);
+    opacity: 0;
+  }
+}
+/* Soft glow that follows the cursor (moved with transform from JS). */
+.ambient .cursor-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 14%, transparent) 0%, transparent 65%);
+  will-change: transform;
+  transition: opacity 0.6s;
+}
+/* Pause the drifting light while a full-screen overlay is open. */
+html.calm .ambient .blob,
+html.calm .ambient .sweep {
+  animation-play-state: paused;
+}
+
+/* ---------- Frosted glass ---------- */
+@layer components {
+  .glass {
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.34));
+    border: 1px solid rgb(255 255 255 / 0.75);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 -1px 0 rgb(21 20 15 / 0.04),
+      0 12px 32px -18px rgb(21 20 15 / 0.35);
+    backdrop-filter: blur(16px) saturate(1.6);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  }
+  /* Same look without backdrop blur, for large panels (much cheaper). */
+  .glass-flat {
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.45));
+    border: 1px solid rgb(255 255 255 / 0.8);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 14px 40px -24px rgb(21 20 15 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient .blob,
+  .ambient .sweep {
+    animation: none;
+  }
+}
+
+/* ---------- Navigation orb ---------- */
+.orb-core {
+  border-radius: 50%;
+  background: radial-gradient(120% 120% at 30% 18%, #2c3352 0%, #191a24 38%, #15140f 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -14px 28px -6px rgb(43 84 240 / 0.35);
+}
+/* specular highlight, like light on a glass bead */
+.orb-core::before {
+  content: "";
+  position: absolute;
+  inset: 5% 20% 58% 20%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent);
+  pointer-events: none;
+}
+.orb-btn:hover .orb-core,
+.orb-btn:focus-visible .orb-core {
+  animation: morph 2.8s ease-in-out infinite;
+}
+@keyframes morph {
+  0%,
+  100% {
+    border-radius: 50%;
+  }
+  25% {
+    border-radius: 46% 54% 52% 48% / 53% 46% 54% 47%;
+  }
+  50% {
+    border-radius: 53% 47% 45% 55% / 47% 54% 46% 53%;
+  }
+  75% {
+    border-radius: 48% 52% 55% 45% / 52% 48% 52% 48%;
+  }
+}
+.orb-glow {
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 45%, transparent) 0%, transparent 68%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-btn:hover .orb-core {
+    animation: none;
+  }
+}
+
+.scroll-cue {
+  animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes scroll-cue {
+  0% {
+    transform: translate(-50%, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translate(-50%, 9px);
+    opacity: 0;
+  }
+}
+.fade-in-late {
+  animation: fade-in 0.8s 1.2s both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }

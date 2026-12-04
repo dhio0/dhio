@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import Script from "next/script";
 import { Providers } from "@/components/Providers";
+import { Ambient } from "@/components/site/Ambient";
 import { SiteShell } from "@/components/site/SiteShell";
 import { listCertifications, listProjects } from "@/lib/repo";
 import "./globals.css";
@@ -36,15 +36,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f0ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0f0d" },
-  ],
-};
-
-// Before first paint: set the theme (no light/dark flash) and lock the home screen.
-const bootScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}if(location.pathname==='/')document.documentElement.classList.add('no-scroll')})()`;
+export const viewport: Viewport = { themeColor: "#f2f0ea" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Short descriptions for the section ring, counted from the content.
@@ -53,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const projects = count("project");
   const labs = count("lab");
   const meta: Record<string, string> = {
-    about: "who I am",
+    about: "who I am · home",
     projects: `${projects.length} ${projects.length === 1 ? "tool" : "tools"} I built`,
     lab: labs.map((l) => l.title).join(" · ") || "home lab",
     ctf: "challenges I wrote",
@@ -66,9 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable}`}>
       <body>
-        <Script id="boot" strategy="beforeInteractive">
-          {bootScript}
-        </Script>
+        <Ambient />
         <Providers>
           <SiteShell meta={meta}>{children}</SiteShell>
         </Providers>

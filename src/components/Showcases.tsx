@@ -28,7 +28,7 @@ function CodeCard({ title, children }: { title: string; children: React.ReactNod
   );
 }
 
-const hi = "rounded-sm bg-accent/25 px-0.5 text-[#ff9b7a]";
+const hi = "rounded-sm bg-accent/30 px-0.5 text-[#9db4ff]";
 
 export function WebforensicsShowcase() {
   return (

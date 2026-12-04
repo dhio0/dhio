@@ -1,15 +1,6 @@
-import type { Metadata } from "next";
-import { ProfileSection } from "@/components/ProfileSection";
-import { PageFrame } from "@/components/site/PageFrame";
-import { getPillars, getProfile } from "@/lib/repo";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "About · Dhio Padda" };
-
-export default async function AboutPage() {
-  const [profile, pillars] = await Promise.all([getProfile(), getPillars()]);
-  return (
-    <PageFrame current="about">
-      <ProfileSection profile={profile} pillars={pillars} />
-    </PageFrame>
-  );
+// About now sits on the home page, under the hero.
+export default function AboutPage() {
+  permanentRedirect("/#about");
 }

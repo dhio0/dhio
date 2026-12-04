@@ -95,7 +95,7 @@ export function Showcase({
                 className="hx flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 font-mono text-[0.65rem] tracking-[0.06em] text-white/70 uppercase hover:border-white/40 hover:text-white"
                 aria-label={`Show the ${theme === "dark" ? "light" : "dark"} theme`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${theme === "dark" ? "bg-white/70" : "bg-amber-300"}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${theme === "dark" ? "bg-white/70" : "bg-sky-300"}`} />
                 {theme}
               </button>
             ) : (

@@ -4,8 +4,8 @@ import { SectionHead } from "./SectionHead";
 
 export function ProfileSection({ profile, pillars }: { profile: Profile; pillars: Pillar[] }) {
   return (
-    <section id="profile" className="shell scroll-mt-20 py-24 md:py-36">
-      <SectionHead index="01" label="Profile" title={["Who is", "on file."]} />
+    <section id="about" className="shell scroll-mt-20 py-24 md:py-36">
+      <SectionHead index="01" label="About" title={["Who is", "on file."]} />
 
       <ScrollWords
         text={profile.statement}

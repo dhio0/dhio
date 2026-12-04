@@ -1,6 +1,6 @@
-/** The site's pages after the home screen, in menu order. */
+/** The site's pages in menu order. About lives on the home page. */
 export const SECTIONS = [
-  { id: "about", path: "/about", n: "01", label: "About", title: "About" },
+  { id: "about", path: "/", n: "01", label: "About", title: "About" },
   { id: "projects", path: "/projects", n: "02", label: "Projects", title: "Projects" },
   { id: "lab", path: "/lab", n: "03", label: "Lab", title: "Lab" },
   { id: "ctf", path: "/ctf", n: "04", label: "CTF", title: "CTF" },
@@ -13,5 +13,5 @@ export const SECTIONS = [
 export type SectionId = (typeof SECTIONS)[number]["id"];
 
 export function sectionFor(pathname: string) {
-  return SECTIONS.find((s) => pathname === s.path || pathname.startsWith(`${s.path}/`)) ?? null;
+  return SECTIONS.find((s) => pathname === s.path || (s.path !== "/" && pathname.startsWith(`${s.path}/`))) ?? null;
 }
