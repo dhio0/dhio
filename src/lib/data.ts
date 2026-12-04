@@ -20,7 +20,7 @@ export const profile: Profile = {
   focus: ["Web application security", "Detection & incident response", "Security tooling"],
   tools: ["Python", "Linux", "Burp Suite", "Splunk", "Sysmon", "Wazuh", "Metasploit", "Docker", "Git"],
   status: "Open to internship",
-  email: "",
+  email: "dhio.padda@gmail.com",
   phone: { display: "+62 812-4696-7728", e164: "6281246967728" },
   cvUrl: "",
   links: {

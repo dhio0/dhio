@@ -72,14 +72,14 @@ export function Contact({ profile }: { profile: Profile }) {
         </h2>
 
         <div className="mt-14 grid gap-12 md:grid-cols-12">
-          <Reveal className="md:col-span-5">
+          <Reveal className="min-w-0 md:col-span-5">
             <p className="max-w-md text-[1.15rem] leading-relaxed text-paper/75">
               I&apos;m looking for an internship in software engineering or security, where I can build real things and
-              learn from a team that ships. The fastest way to reach me is WhatsApp or LINE, same number.
+              learn from a team that ships. WhatsApp or LINE (same number) is fastest; email works too.
             </p>
           </Reveal>
 
-          <ul className="border-t border-paper/20 md:col-span-6 md:col-start-7">
+          <ul className="min-w-0 border-t border-paper/20 md:col-span-6 md:col-start-7">
             {rows.map((r, i) => (
               <motion.li
                 key={r.label}
@@ -108,10 +108,10 @@ function ContactRow({ label, value, href, copy }: { label: string; value: string
       <a
         href={href}
         {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-        className="hx flex flex-1 origin-left items-baseline gap-6"
+        className="hx flex min-w-0 flex-1 origin-left items-baseline gap-4 sm:gap-6"
       >
         <span className="w-24 shrink-0 font-mono text-[0.72rem] tracking-[0.08em] text-paper/50 uppercase sm:w-32">{label}</span>
-        <span className="text-[1.3rem] font-medium tracking-[-0.01em] transition-colors group-hover:text-accent md:text-[1.6rem]">
+        <span className="min-w-0 text-[1.15rem] font-medium break-all sm:text-[1.3rem] tracking-[-0.01em] transition-colors group-hover:text-accent md:text-[1.6rem]">
           {value}
         </span>
       </a>

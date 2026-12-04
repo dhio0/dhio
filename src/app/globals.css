@@ -42,6 +42,9 @@
 
 html {
   background: var(--paper);
+  /* Mobile browsers widen the layout viewport for any horizontal overflow
+     (even a tilted 3D panel) unless the root clips it as well as body. */
+  overflow-x: clip;
 }
 
 /* html carries the paper colour; body stays transparent so the fixed
