@@ -48,7 +48,7 @@ export function SubjectPhoto({ name, delay = 0.5 }: { name: string; delay?: numb
   return (
     <motion.figure
       ref={ref}
-      className={`photo-glitch group relative w-full ${revealed ? "is-revealed" : ""} ${burst ? "is-burst" : ""}`}
+      className={`photo-glitch group @container relative w-full ${revealed ? "is-revealed" : ""} ${burst ? "is-burst" : ""}`}
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 800, ["--src" as string]: `url(${SRC})` }}
       onPointerEnter={(e) => e.pointerType === "mouse" && reveal(true)}
       onPointerMove={(e) => {
@@ -126,11 +126,11 @@ export function SubjectPhoto({ name, delay = 0.5 }: { name: string; delay?: numb
       </div>
 
       <figcaption className="mt-2 flex items-center justify-between gap-2 font-mono text-[0.65rem] text-ink-3">
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
           <span className={`inline-block h-1.5 w-1.5 rounded-full ${revealed ? "bg-emerald-500" : "pulse-dot bg-accent"}`} />
           {revealed ? "ID · VERIFIED" : "ID · LOCKED"}
         </span>
-        <span className="hidden sm:inline">{revealed ? "D. U. P. PADDA" : "hover to decrypt"}</span>
+        <span className="hidden whitespace-nowrap @[230px]:inline">{revealed ? "D. U. P. PADDA" : "hover to decrypt"}</span>
       </figcaption>
     </motion.figure>
   );
