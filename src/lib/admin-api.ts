@@ -14,7 +14,8 @@ export async function adminRoute(req: Request, fn: () => Promise<Response>, { wr
   if (denied) return denied;
   try {
     const res = await fn();
-    if (write && res.ok) revalidatePath("/");
+    // Content now spans several pages; refresh them all.
+    if (write && res.ok) revalidatePath("/", "layout");
     return res;
   } catch (e) {
     if (e instanceof ZodError) {

@@ -48,7 +48,7 @@ export function SubjectPhoto({ name, delay = 0.5 }: { name: string; delay?: numb
   return (
     <motion.figure
       ref={ref}
-      className={`photo-glitch group relative w-36 shrink-0 sm:w-44 lg:w-full ${revealed ? "is-revealed" : ""} ${burst ? "is-burst" : ""}`}
+      className={`photo-glitch group relative w-full ${revealed ? "is-revealed" : ""} ${burst ? "is-burst" : ""}`}
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 800, ["--src" as string]: `url(${SRC})` }}
       onPointerEnter={(e) => e.pointerType === "mouse" && reveal(true)}
       onPointerMove={(e) => {
@@ -68,8 +68,8 @@ export function SubjectPhoto({ name, delay = 0.5 }: { name: string; delay?: numb
       transition={{ duration: 0.8, ease, delay }}
     >
       <div className="mb-2 flex items-center justify-between">
-        <span className="label text-accent">Fig. 01</span>
-        <span className="label">Subject</span>
+        <span className="label text-[0.58rem] whitespace-nowrap text-accent lg:text-[0.72rem]">Fig. 01</span>
+        <span className="label text-[0.58rem] whitespace-nowrap lg:text-[0.72rem]">Subject</span>
       </div>
 
       <div className="relative border border-ink p-1.5">

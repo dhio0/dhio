@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 import type { EvidenceKind, SkillGroup } from "@/lib/types";
 import { ease } from "./motion";
@@ -80,13 +81,16 @@ export function Toolkit({ groups }: { groups: SkillGroup[] }) {
                         );
                         const cls =
                           "inline-flex items-center gap-1.5 border border-line py-0.5 pr-2 pl-0.5 font-mono text-[0.68rem] text-ink-2";
+                        if (e.href?.startsWith("/")) {
+                          // Internal page: client-side navigation keeps the orb animation.
+                          return (
+                            <Link key={e.label} href={e.href} className={`hx ${cls} hover:border-ink hover:text-ink`}>
+                              {body}
+                            </Link>
+                          );
+                        }
                         return e.href ? (
-                          <a
-                            key={e.label}
-                            href={e.href}
-                            {...(e.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                            className={`hx ${cls} hover:border-ink hover:text-ink`}
-                          >
+                          <a key={e.label} href={e.href} target="_blank" rel="noreferrer" className={`hx ${cls} hover:border-ink hover:text-ink`}>
                             {body}
                           </a>
                         ) : (

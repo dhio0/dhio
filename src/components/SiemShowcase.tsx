@@ -143,7 +143,7 @@ export function SiemShowcase() {
 
   return (
     <div ref={ref} className="relative mt-10 md:mt-14" style={{ perspective: "1600px" }}>
-      <div aria-hidden className="pointer-events-none absolute inset-x-[10%] top-[10%] bottom-[10%] -z-10 rounded-[50%] bg-accent/20 blur-[90px]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-[5%] top-0 bottom-0 -z-10 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--accent)_18%,transparent),transparent_65%)]" />
 
       <motion.div
         style={{ rotateX, y, transformOrigin: "50% 0%" }}

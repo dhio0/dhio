@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { Backdrop } from "@/components/Backdrop";
+import Script from "next/script";
 import { Providers } from "@/components/Providers";
+import { SiteShell } from "@/components/site/SiteShell";
+import { listCertifications, listProjects } from "@/lib/repo";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -41,22 +43,35 @@ export const viewport: Viewport = {
   ],
 };
 
-// Sets the theme class before first paint so there is no light/dark flash.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()`;
+// Before first paint: set the theme (no light/dark flash) and lock the home screen.
+const bootScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}if(location.pathname==='/')document.documentElement.classList.add('no-scroll')})()`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Short descriptions for the section ring, counted from the content.
+  const [entries, certs] = await Promise.all([listProjects(), listCertifications()]);
+  const count = (c: string) => entries.filter((e) => e.category === c);
+  const projects = count("project");
+  const labs = count("lab");
+  const meta: Record<string, string> = {
+    about: "who I am",
+    projects: `${projects.length} ${projects.length === 1 ? "tool" : "tools"} I built`,
+    lab: labs.map((l) => l.title).join(" · ") || "home lab",
+    ctf: "challenges I wrote",
+    record: "CSC · BINUS",
+    credentials: `${certs.length} certificates`,
+    toolkit: "skills + receipts",
+    contact: "WA · email",
+  };
+
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable}`}
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable}`}>
       <body>
-        <Backdrop />
-        <Providers>{children}</Providers>
+        <Script id="boot" strategy="beforeInteractive">
+          {bootScript}
+        </Script>
+        <Providers>
+          <SiteShell meta={meta}>{children}</SiteShell>
+        </Providers>
       </body>
     </html>
   );

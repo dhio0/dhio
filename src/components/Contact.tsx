@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Profile } from "@/lib/types";
 import { MaskLines, Reveal, ease } from "./motion";
 
 export function Contact({ profile }: { profile: Profile }) {
+  const glow = useRef<HTMLDivElement>(null);
   const rows = [
     profile.phone.e164 && {
       label: "WhatsApp · LINE",
@@ -22,14 +23,14 @@ export function Contact({ profile }: { profile: Profile }) {
   return (
     <section
       id="contact"
-      className="relative scroll-mt-20 overflow-hidden bg-ink py-24 text-paper md:py-36"
+      className="relative min-h-svh scroll-mt-20 overflow-hidden bg-ink pt-32 pb-24 text-paper md:pt-36"
       onPointerMove={(e) => {
+        // Only a transform changes per move, so the glow never repaints.
         const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+        glow.current?.style.setProperty("transform", `translate3d(${e.clientX - r.left - 300}px, ${e.clientY - r.top - 300}px, 0)`);
       }}
     >
-      {/* Dot pattern plus an accent glow that follows the cursor */}
+      {/* Static dot pattern plus an accent glow that follows the cursor */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-60"
@@ -40,11 +41,12 @@ export function Contact({ profile }: { profile: Profile }) {
         }}
       />
       <div
+        ref={glow}
         aria-hidden
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute top-0 left-0 h-[600px] w-[600px] will-change-transform"
         style={{
-          background:
-            "radial-gradient(520px circle at var(--mx, 75%) var(--my, 35%), color-mix(in oklab, var(--accent) 22%, transparent), transparent 65%)",
+          transform: "translate3d(55vw, 0px, 0)",
+          background: "radial-gradient(circle, color-mix(in oklab, var(--accent) 24%, transparent), transparent 65%)",
         }}
       />
       <div className="shell relative">
@@ -64,9 +66,9 @@ export function Contact({ profile }: { profile: Profile }) {
           <MaskLines
             lines={[
               "Open the",
-              <>
+              <span key="next">
                 next case<span className="text-accent">.</span>
-              </>,
+              </span>,
             ]}
           />
         </h2>

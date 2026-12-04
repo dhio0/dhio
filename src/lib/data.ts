@@ -244,12 +244,12 @@ export const certifications: Certification[] = [
   },
 ];
 
-const P = (label: string, slug: string) => ({ label, kind: "project" as const, href: `#case-${slug}` });
+const P = (label: string, slug: string) => ({ label, kind: "project" as const, href: `/projects#case-${slug}` });
 const LAB = { label: "Home lab", kind: "lab" as const };
-const GCERT = { label: "Google certificate", kind: "cert" as const, href: "#credentials" };
-const CSC = { label: "CSC R&D", kind: "org" as const, href: "#record" };
-const SIEM = { label: "SIEM lab", kind: "lab" as const, href: "#lab" };
-const CTF = (label: string) => ({ label, kind: "ctf" as const, href: "#ctf" });
+const GCERT = { label: "Google certificate", kind: "cert" as const, href: "/credentials" };
+const CSC = { label: "CSC R&D", kind: "org" as const, href: "/record" };
+const SIEM = { label: "SIEM lab", kind: "lab" as const, href: "/lab" };
+const CTF = (label: string) => ({ label, kind: "ctf" as const, href: "/ctf" });
 
 export const skills: SkillGroup[] = [
   {
@@ -283,7 +283,7 @@ export const skills: SkillGroup[] = [
       { name: "Linux & Bash", evidence: [SIEM, CSC, P("webforensics", "webforensics")] },
       { name: "Docker", evidence: [CTF("Registry"), P("webforensics lab", "webforensics")] },
       { name: "Git & GitHub", evidence: [{ label: "Every project", kind: "project", href: "https://github.com/dhio0" }] },
-      { name: "Java · C++", evidence: [{ label: "BNCC course", kind: "course", href: "#credentials" }, { label: "BINUS", kind: "course" }] },
+      { name: "Java · C++", evidence: [{ label: "BNCC course", kind: "course", href: "/credentials" }, { label: "BINUS", kind: "course" }] },
     ],
   },
 ];

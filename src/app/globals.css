@@ -40,15 +40,23 @@
   --font-display: var(--font-archivo), var(--font-plex-sans), sans-serif;
 }
 
+
+/*
+ * Performance notes: nothing below animates paint-heavy properties
+ * (box-shadow, background-position, filters, masks, blend modes) on a loop.
+ * Continuous motion is transform/opacity only, so it stays on the compositor.
+ */
+
 html {
-  background: var(--paper);
+  /* Static dot grid instead of a per-frame canvas. */
+  background-color: var(--paper);
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 13%, transparent) 1px, transparent 1.3px);
+  background-size: 26px 26px;
   /* Mobile browsers widen the layout viewport for any horizontal overflow
      (even a tilted 3D panel) unless the root clips it as well as body. */
   overflow-x: clip;
 }
 
-/* html carries the paper colour; body stays transparent so the fixed
-   background canvas (z-index -10) shows through. */
 body {
   background: transparent;
   overflow-x: clip;
@@ -56,6 +64,13 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Home is one fixed screen. */
+html.no-scroll,
+html.no-scroll body {
+  overflow: hidden;
+  height: 100%;
 }
 
 ::selection {
@@ -117,29 +132,6 @@ html.lenis body {
   }
 }
 
-/* Floating glass header: see-through at the top, a little denser once scrolled. */
-.glass {
-  background: color-mix(in oklab, var(--paper) 38%, transparent);
-  border: 1px solid color-mix(in oklab, var(--ink) 9%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    0 10px 30px -18px rgb(0 0 0 / 0.35);
-  backdrop-filter: blur(14px) saturate(1.6);
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  transition:
-    background-color 0.3s,
-    box-shadow 0.3s;
-}
-.glass.is-solid {
-  background: color-mix(in oklab, var(--paper) 62%, transparent);
-}
-.dark .glass {
-  border-color: rgb(255 255 255 / 0.09);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 10px 30px -18px rgb(0 0 0 / 0.8);
-}
-
 /* Interactive hover: anything clickable grows a little and glitches once. */
 .hx {
   transition:
@@ -191,13 +183,8 @@ html.lenis body {
     text-shadow: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hx:hover {
-    animation: none;
-  }
-}
 
-/* Profile photo: the redacted image until revealed, then the real one swaps in mid-glitch. */
+/* Profile photo: redacted image until revealed; the RGB-split glitch only runs on reveal. */
 .photo-glitch {
   cursor: crosshair;
 }
@@ -215,10 +202,14 @@ html.lenis body {
   background-image: var(--src);
   background-size: cover;
   background-position: 50% 30%;
-  background-blend-mode: multiply;
-  mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;
+  display: none;
+}
+.photo-glitch.is-burst .gl {
+  display: block;
+  background-blend-mode: multiply;
+  mix-blend-mode: screen;
 }
 .photo-glitch .gl-r {
   background-color: #ff2a55;
@@ -226,55 +217,19 @@ html.lenis body {
 .photo-glitch .gl-c {
   background-color: #19e3ff;
 }
-.photo-glitch:not(.is-revealed) .gl-r {
-  animation: gl-idle 3.8s steps(1, end) infinite;
-}
-.photo-glitch:not(.is-revealed) .gl-c {
-  animation: gl-idle 3.8s steps(1, end) infinite reverse;
-}
 .photo-glitch.is-burst .gl-r {
   animation: gl-burst 0.6s steps(1, end) 1;
 }
 .photo-glitch.is-burst .gl-c {
   animation: gl-burst 0.6s steps(1, end) 1 reverse;
 }
+/* Static scanlines while locked; no animated background. */
 .photo-scan {
-  background:
-    linear-gradient(to bottom, transparent 0%, color-mix(in oklab, var(--accent) 22%, transparent) 50%, transparent 100%) 0 -30% / 100% 30% no-repeat,
-    repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.2) 2px 3px);
-  animation: photo-scan 4.5s linear infinite;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.2) 2px 3px);
   transition: opacity 0.4s ease 0.2s;
 }
 .photo-glitch.is-revealed .photo-scan {
   opacity: 0;
-}
-@keyframes photo-scan {
-  to {
-    background-position:
-      0 130%,
-      0 0;
-  }
-}
-@keyframes gl-idle {
-  0% {
-    opacity: 0.85;
-    transform: translateX(-6px);
-    clip-path: inset(14% 0 68% 0);
-  }
-  2% {
-    transform: translateX(7px);
-    clip-path: inset(46% 0 38% 0);
-  }
-  4% {
-    transform: translateX(-3px);
-    clip-path: inset(72% 0 10% 0);
-  }
-  6%,
-  100% {
-    opacity: 0;
-    transform: none;
-    clip-path: none;
-  }
 }
 @keyframes gl-burst {
   0% {
@@ -308,14 +263,8 @@ html.lenis body {
     clip-path: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .photo-glitch .gl,
-  .photo-scan {
-    animation: none !important;
-  }
-}
 
-/* Mirror photo used as a background figure: faded, scanlined, fading at the feet. */
+/* Mirror photo used as a background figure: faded, scanlined, fading at the feet. Static. */
 .mirror-figure {
   opacity: 0.2;
   mask-image:
@@ -327,52 +276,60 @@ html.lenis body {
   opacity: 0.28;
 }
 
-/* Film grain */
-.grain {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity: 0.06;
+/* Pulse: a ring that scales and fades (compositor only). */
+@layer components {
+  .pulse-dot {
+    position: relative;
+  }
 }
-.dark .grain {
-  opacity: 0.09;
-  filter: invert(1);
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--accent);
+  animation: pulse-ring 2s ease-out infinite;
 }
-
-/* Hero log stream: columns of faint log lines drifting upward. */
-@keyframes stream-up {
+@keyframes pulse-ring {
   from {
-    transform: translateY(0);
+    transform: scale(1);
+    opacity: 0.7;
   }
   to {
-    transform: translateY(-50%);
-  }
-}
-.log-stream {
-  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 65%, transparent);
-}
-.log-stream-col {
-  animation: stream-up var(--dur, 60s) linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .log-stream-col {
-    animation: none;
+    transform: scale(2.6);
+    opacity: 0;
   }
 }
 
-@keyframes pulse-dot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent);
+/* Softer, smaller pulse for the home orb. */
+.pulse-soft::after {
+  animation-name: pulse-ring-soft;
+  animation-duration: 2.6s;
+}
+@keyframes pulse-ring-soft {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
   }
-  70% {
-    box-shadow: 0 0 0 7px transparent;
+  to {
+    transform: scale(1.32);
+    opacity: 0;
   }
 }
-.pulse-dot {
-  animation: pulse-dot 2s ease-out infinite;
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret 1s steps(1, end) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse-dot {
+  .pulse-dot::after,
+  .caret,
+  .hx:hover {
     animation: none;
   }
 }

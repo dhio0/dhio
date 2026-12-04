@@ -73,7 +73,7 @@ export function Showcase({
     <div ref={ref} className="relative mt-10 md:mt-14" style={{ perspective: "1600px" }}>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-[10%] top-[15%] bottom-[10%] -z-10 rounded-[50%] bg-accent/25 blur-[90px]"
+        className="pointer-events-none absolute inset-x-[5%] top-[5%] bottom-0 -z-10 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklab,var(--accent)_22%,transparent),transparent_65%)]"
       />
 
       <motion.div style={{ rotateX, scale, y, transformOrigin: "50% 0%" }} className="relative">
