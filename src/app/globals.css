@@ -618,24 +618,32 @@ html.lenis body {
   height: 1px;
   transform-origin: 0 0;
   background: color-mix(in oklab, var(--ink) 40%, transparent);
+  transition: opacity 0.4s;
 }
 .clothes-slot {
   transform-style: preserve-3d;
 }
 .print {
+  will-change: transform;
   transform-origin: 0 0;
   transform: translate3d(0, 0, 0) rotateY(var(--a)) scale(1);
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .print.is-on {
-  transform: translate3d(-4%, var(--lift), 120px) rotateY(0deg) scale(1.04);
+  transform: translate3d(0, -26px, 30px) rotateY(calc(var(--a) - 14deg)) scale(1);
+}
+/* taken off the line: swings round to face you, flat and large */
+.print.is-focus {
+  transform: translate3d(var(--fx), var(--fy), var(--fz)) rotateY(0deg) scale(var(--fs));
+  transition: transform 1s cubic-bezier(0.65, 0, 0.2, 1.04);
 }
 .print.is-gone .swing {
   visibility: hidden;
 }
 .swing {
   position: relative;
-  transform-origin: 22% 0;
+  transform-origin: 12% 0;
+  transition: opacity 0.45s;
   animation:
     hang-in 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both,
     sway 5.5s ease-in-out infinite alternate;
@@ -643,6 +651,30 @@ html.lenis body {
 }
 .clothes:not(.in) .swing {
   animation-play-state: paused;
+}
+.print.is-focus .swing {
+  animation: none;
+}
+.clothes.is-focus .print:not(.is-focus) .swing,
+.clothes.is-focus .clothes-string,
+.clothes.is-focus .clothes-hud {
+  opacity: 0;
+}
+.clothes-hud {
+  transition: opacity 0.4s;
+}
+.clothes-panel {
+  animation: panel-in 0.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: opacity 0.2s;
+}
+.clothes-panel.is-gone {
+  opacity: 0;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
 }
 @keyframes hang-in {
   from {
@@ -652,14 +684,14 @@ html.lenis body {
 }
 @keyframes sway {
   to {
-    transform: rotate(1.6deg);
+    transform: rotate(1.4deg);
   }
 }
 .peg {
   position: absolute;
   z-index: 2;
   top: -13px;
-  left: 22%;
+  left: 12%;
   width: 9px;
   height: 25px;
   margin-left: -4.5px;
@@ -677,7 +709,7 @@ html.lenis body {
   background: #8a6838;
 }
 .print-paper {
-  padding: 6px 6px 8px;
+  padding: 5px;
   border-radius: 3px;
   background: #fbfaf6;
   box-shadow:
@@ -695,17 +727,9 @@ html.lenis body {
   opacity: 0;
   transition: opacity 0.5s;
 }
-.print-go {
-  opacity: 0;
-  transform: translateX(-4px);
-  transition:
-    opacity 0.3s,
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
 .print.is-on .print-shine,
-.print.is-on .print-go {
+.print.is-focus .print-shine {
   opacity: 1;
-  transform: none;
 }
 
 .scroll-cue {
@@ -740,7 +764,8 @@ html.lenis body {
   .scroll-cue,
   .wedge,
   .ring-dial,
-  .swing {
+  .swing,
+  .clothes-panel {
     animation: none;
   }
 }
