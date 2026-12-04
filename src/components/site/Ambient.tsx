@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Background: three slow drifting light blobs, a fine dot grid, an occasional
- * light sweep, and a soft glow that trails the cursor. Everything moves with
+ * Background: two slow drifting warm lights and a soft glow that trails the
+ * cursor (the dot grid is part of the page background). Everything moves with
  * transforms only, so it stays on the compositor and costs almost nothing.
  */
 export function Ambient() {
@@ -21,9 +21,9 @@ export function Ambient() {
     let running = false;
 
     const tick = () => {
-      x += (tx - x) * 0.08;
-      y += (ty - y) * 0.08;
-      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      x += (tx - x) * 0.1;
+      y += (ty - y) * 0.1;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       if (Math.abs(tx - x) + Math.abs(ty - y) > 0.5) raf = requestAnimationFrame(tick);
       else running = false;
     };
@@ -47,9 +47,6 @@ export function Ambient() {
     <div aria-hidden className="ambient">
       <div className="blob b1" />
       <div className="blob b2" />
-      <div className="blob b3" />
-      <div className="dots" />
-      <div className="sweep" />
       <div ref={glow} className="cursor-glow" />
     </div>
   );

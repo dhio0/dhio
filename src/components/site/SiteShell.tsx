@@ -34,7 +34,8 @@ export function SiteShell({ meta, children }: { meta: Record<string, string>; ch
   // The menu pauses scrolling and the background while it is open.
   useEffect(() => {
     if (admin) return;
-    document.documentElement.classList.toggle("calm", menuOpen);
+    // Scoped to the background so the rest of the page is not restyled.
+    document.querySelector(".ambient")?.classList.toggle("calm", menuOpen);
     if (menuOpen) lenis?.stop();
     else lenis?.start();
   }, [menuOpen, admin, lenis]);
