@@ -608,128 +608,122 @@ html.lenis body {
   --r: -35px;
 }
 
-/* ---------- Home: the clothesline of sections ---------- */
-.clothes-stage {
-  perspective: 1000px;
-}
-.clothes-string {
-  position: absolute;
-  z-index: 5;
-  height: 1px;
-  transform-origin: 0 0;
-  background: color-mix(in oklab, var(--ink) 40%, transparent);
-  transition: opacity 0.4s;
-}
-.clothes-slot {
+/* ---------- Home: Explore, prints on a line ---------- */
+.fl-stage {
   transform-style: preserve-3d;
 }
-.print {
+.fl-card {
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
   will-change: transform;
-  transform-origin: 0 0;
-  transform: translate3d(0, 0, 0) rotateY(var(--a)) scale(1);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.print.is-on {
-  transform: translate3d(0, -26px, 30px) rotateY(calc(var(--a) - 14deg)) scale(1);
-}
-/* taken off the line: swings round to face you, flat and large */
-.print.is-focus {
-  transform: translate3d(var(--fx), var(--fy), var(--fz)) rotateY(0deg) scale(var(--fs));
-  transition: transform 1s cubic-bezier(0.65, 0, 0.2, 1.04);
-}
-.print.is-gone .swing {
+.fl-card.is-gone {
   visibility: hidden;
 }
-.swing {
-  position: relative;
-  transform-origin: 12% 0;
-  transition: opacity 0.45s;
-  animation:
-    hang-in 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both,
-    sway 5.5s ease-in-out infinite alternate;
-  animation-delay: var(--d), calc(var(--d) + 0.9s);
-}
-.clothes:not(.in) .swing {
-  animation-play-state: paused;
-}
-.print.is-focus .swing {
-  animation: none;
-}
-.clothes.is-focus .print:not(.is-focus) .swing,
-.clothes.is-focus .clothes-string,
-.clothes.is-focus .clothes-hud {
-  opacity: 0;
-}
-.clothes-hud {
-  transition: opacity 0.4s;
-}
-.clothes-panel {
-  animation: panel-in 0.6s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: opacity 0.2s;
-}
-.clothes-panel.is-gone {
-  opacity: 0;
-}
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-}
-@keyframes hang-in {
-  from {
-    transform: translateY(-48px) rotate(-9deg);
-    opacity: 0;
-  }
-}
-@keyframes sway {
-  to {
-    transform: rotate(1.4deg);
-  }
-}
-.peg {
+.fl-wire {
   position: absolute;
-  z-index: 2;
-  top: -13px;
-  left: 12%;
-  width: 9px;
-  height: 25px;
-  margin-left: -4.5px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #c4a374, #e6d0a8 45%, #b38f5a);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-}
-.peg::after {
-  content: "";
-  position: absolute;
-  top: 11px;
-  right: 0;
+  top: -12px;
   left: 0;
-  height: 2px;
-  background: #8a6838;
+  height: 1.6px;
+  margin-top: -0.8px;
+  border-radius: 1px;
+  background: rgb(58 56 51 / 0.88);
+  transform-origin: 0 50%;
+  transition: opacity 0.3s;
 }
-.print-paper {
-  padding: 5px;
-  border-radius: 3px;
-  background: #fbfaf6;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 24px 44px -24px rgb(21 20 15 / 0.6);
+.fl.is-out .fl-wire {
+  opacity: 0;
 }
-.print:focus-visible .print-paper {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.print-shine {
+.fl-lift {
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.2) 50%, transparent 62%);
-  opacity: 0;
-  transition: opacity 0.5s;
+  transform-origin: var(--peg) 0;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.print.is-on .print-shine,
-.print.is-focus .print-shine {
-  opacity: 1;
+.fl-card.is-hover .fl-lift,
+.fl-card:focus-visible .fl-lift {
+  transform: translateY(-12px) rotate(-0.6deg);
+}
+.fl-card.is-focus {
+  will-change: auto; /* re-raster sharp once it lands flat */
+}
+.fl-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #dedbd3;
+  transform-origin: var(--peg) 0;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 26px 48px -26px rgb(0 0 0 / 0.55);
+}
+.fl-card:focus-visible .fl-sheet {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.fl-edge-t {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  background: #e2dac2;
+}
+.fl-edge-r {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  background: #c8c0a7;
+}
+/* a wooden peg: two jaws and a steel spring */
+.fl-peg {
+  position: absolute;
+  top: -36px;
+  left: calc(var(--peg) - 9px);
+  width: 18px;
+  height: 62px;
+  pointer-events: none;
+}
+.fl-jaw {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  border-radius: 2px 2px 3px 3px;
+  background: linear-gradient(90deg, #c9b389, #ebdcbc 45%, #b6a074);
+  box-shadow:
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 2px 3px rgb(0 0 0 / 0.2);
+}
+.fl-jaw:first-child {
+  left: 0;
+}
+.fl-jaw:nth-child(2) {
+  right: 0;
+}
+.fl-coil {
+  position: absolute;
+  top: 20px;
+  right: -1px;
+  left: -1px;
+  height: 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #8c8c88, #dcdcd6 45%, #6b6b66);
+}
+.fl-words {
+  animation: fl-words 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fl-actions {
+  animation: fl-words 0.5s 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: opacity 0.2s;
+}
+@keyframes fl-words {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .scroll-cue {
@@ -764,8 +758,8 @@ html.lenis body {
   .scroll-cue,
   .wedge,
   .ring-dial,
-  .swing,
-  .clothes-panel {
+  .fl-words,
+  .fl-actions {
     animation: none;
   }
 }
