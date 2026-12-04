@@ -385,6 +385,19 @@ html.lenis body {
   }
 }
 
+/* ---------- Hero: access logs drifting up ---------- */
+.log-stream {
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent);
+}
+.log-stream-col {
+  animation: stream-up var(--dur, 80s) linear infinite;
+}
+@keyframes stream-up {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
 /* ---------- Navigation orb ---------- */
 .orb-face {
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -759,6 +772,7 @@ html.lenis body {
   .ambient .blob,
   .orb-orbit,
   .scroll-cue,
+  .log-stream-col,
   .wedge,
   .ring-dial,
   .fl-words,
