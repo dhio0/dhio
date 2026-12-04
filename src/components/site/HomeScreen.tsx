@@ -33,14 +33,14 @@ export function HomeScreen({ profile, stats }: { profile: Profile; stats: HeroSt
   ];
 
   return (
-    <section className="relative flex min-h-svh flex-col pt-[96px] pb-[4vh] lg:h-svh lg:min-h-0 lg:overflow-hidden lg:pt-[78px]">
+    <section className="relative flex min-h-svh flex-col pt-[96px] pb-[4vh] lg:pt-[78px]">
       <div className="shell flex min-h-0 flex-1 flex-col">
         <Reveal y={0} className="flex items-center justify-between gap-4 border-b border-line pb-2.5">
           <span className="label">Case file · DP-2026</span>
           <span className="label hidden lg:inline">{profile.focus.join(" · ")}</span>
         </Reveal>
 
-        <div className="grid min-h-0 flex-1 content-start gap-x-[4vw] gap-y-[3vh] pt-[3vh] lg:grid-cols-[minmax(0,1fr)_auto] lg:content-center lg:items-center lg:pt-[2vh]">
+        <div className="grid flex-1 content-start gap-x-[4vw] gap-y-[3vh] pt-[3vh] lg:grid-cols-[minmax(0,1fr)_auto] lg:content-center lg:items-center lg:py-[2.5vh]">
           {/* Left: who */}
           <div className="min-w-0">
             <h1 className="font-display text-[min(18vw,10vh)] leading-[0.82] font-extrabold tracking-[-0.055em] [font-stretch:88%] lg:text-[min(11vw,21vh)]">
@@ -72,14 +72,15 @@ export function HomeScreen({ profile, stats }: { profile: Profile; stats: HeroSt
           </div>
 
           {/* Right: photo, and under it who's on file */}
-          <div className="flex min-w-0 items-start gap-4 lg:w-[min(22vw,33vh)] lg:flex-col lg:items-stretch lg:gap-[1.8vh]">
-            <div className="w-[min(34vw,17vh)] shrink-0 lg:w-full">
+          <div className="flex min-w-0 items-start gap-4 lg:w-[clamp(270px,21vw,310px)] lg:flex-col lg:items-stretch lg:gap-[1.6vh]">
+            {/* Photo height is what the screen has left after the header, the card and the counts. */}
+            <div className="w-[min(34vw,17vh)] shrink-0 lg:w-[clamp(180px,calc(78svh-400px),100%)] lg:self-end">
               <SubjectPhoto name={profile.fullName} delay={0.3} />
             </div>
             <Reveal delay={0.7} y={8} className="glass-flat min-w-0 flex-1 rounded-xl px-3 py-1 lg:flex-none">
               <dl className="grid grid-cols-[4.2rem_1fr] text-[0.78rem] lg:text-[0.82rem]">
                 {facts.map(([k, v]) => (
-                  <div key={k} className="col-span-2 grid grid-cols-subgrid border-b border-ink/10 py-[0.8vh] last:border-b-0">
+                  <div key={k} className="col-span-2 grid grid-cols-subgrid border-b border-ink/10 py-[0.65vh] last:border-b-0">
                     <dt className="label pt-0.5">{k}</dt>
                     <dd className="text-ink">{v}</dd>
                   </div>
