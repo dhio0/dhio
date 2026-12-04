@@ -1,22 +1,24 @@
 "use client";
 
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SECTIONS, sectionFor } from "@/lib/sections";
+import { ORB_GO, type OrbGo, SECTIONS, sectionFor } from "@/lib/sections";
 import { ease } from "../motion";
 
 /*
- * The site's only menu. One fixed orb that flies between three places:
- *   home    → large, in the middle of the hero (bottom-centre on phones)
- *   corner  → small, top-left, once you scroll on or open another page
- *   open    → centre of the screen, with the site laid out as a node map around it
- * Flights follow a curved path with a little anticipation and a jelly landing.
- * Picking a node pulls it into the orb, a dark iris swells out of the core,
- * the page changes underneath, and the iris shrinks back into the docked orb.
+ * The site's menu. One fixed orb that lives in the top-left corner, with a
+ * small deck of photos fanned out behind it that slowly deals through the
+ * sections. Clicking it flies the orb (on a curved path) to the middle of the
+ * screen, where the site opens around it as a ring cut into eight photo
+ * wedges. Picking a wedge pulls it into the orb, a dark iris swells out of the
+ * core, the page changes underneath, and the iris shrinks back into the
+ * docked orb. Cards on the home page's clothesline use the same iris: the
+ * card flies into the corner orb first.
  *
- * Performance: the menu is plain HTML animated with CSS transforms (no SVG
- * repaints, no backdrop blur), and nothing runs per frame while idle.
+ * Performance: wedges are plain HTML clipped once and animated with CSS
+ * transforms and opacity; nothing runs per frame while idle.
  */
 
 const CORNER = 56; // px, orb size in the corner
@@ -25,63 +27,60 @@ const FLIGHT = [0.6, -0.28, 0.25, 1.08] as const; // pull back, launch, settle
 const IRIS = [0.76, 0, 0.24, 1] as const;
 
 type Vp = { w: number; h: number };
-type State = "home" | "corner" | "open";
-type Transit = { i: number; phase: "cover" | "reveal" };
+type State = "corner" | "open";
+type Rect = OrbGo["rect"];
+type Transit = { i: number; phase: "cover" | "reveal"; card?: Rect };
 
 function sizes(vp: Vp) {
-  const mobile = vp.w < 1024;
-  const short = vp.h < 700;
-  const base = mobile ? (short ? 112 : 132) : 176;
+  const base = vp.w < 1024 ? 132 : 176;
   const openD = Math.min(150, vp.w * 0.26, vp.h * 0.24);
-  return { mobile, short, base, openD };
+  return { base, openD };
 }
 
 function place(state: State, vp: Vp) {
-  const { mobile, short, base, openD } = sizes(vp);
+  const { base, openD } = sizes(vp);
   if (state === "open") return { x: vp.w / 2, y: vp.h / 2, s: openD / base };
-  if (state === "home") return { x: vp.w / 2, y: mobile ? vp.h - base / 2 - (short ? 14 : 28) : vp.h / 2 + 8, s: 1 };
   return { x: 20 + CORNER / 2, y: 20 + CORNER / 2, s: CORNER / base };
 }
 
-/** Where each node sits: on an ellipse around the open orb, starting at the top. */
-function layout(vp: Vp) {
+/** The ring: eight annular wedges around the open orb, the first at the top. */
+function ring(vp: Vp) {
   const small = vp.w < 640;
-  const cw = small ? 108 : 176;
-  const ch = small ? 48 : 70;
-  const rx = Math.min(vp.w / 2 - cw / 2 - 12, 340);
-  const ry = Math.min(vp.h / 2 - ch / 2 - 48, 280);
-  const r0 = sizes(vp).openD / 2 + 10;
+  const R = Math.round(Math.min(vp.w * 0.47, vp.h * 0.43, 330));
+  const r = Math.round(sizes(vp).openD / 2 + (small ? 10 : 14));
+  const gap = small ? 3 : 4; // half the gap between wedges, px
+  const step = (Math.PI * 2) / SECTIONS.length;
+  const pt = (rad: number, a: number) => [R + rad * Math.cos(a), R + rad * Math.sin(a)] as const;
+  const f = (v: number) => v.toFixed(1);
   return {
     small,
-    cw,
-    ch,
-    nodes: SECTIONS.map((_, i) => {
-      const a = -Math.PI / 2 + (i * Math.PI * 2) / SECTIONS.length;
-      const cos = Math.cos(a);
-      const sin = Math.sin(a);
-      const x = rx * cos;
-      const y = ry * sin;
-      const dist = Math.hypot(x, y);
-      // stop the connector at the edge of the card
-      const ux = x / dist;
-      const uy = y / dist;
-      const edge = Math.min(Math.abs(ux) > 1e-6 ? cw / 2 / Math.abs(ux) : Infinity, Math.abs(uy) > 1e-6 ? ch / 2 / Math.abs(uy) : Infinity);
-      return { x, y, angle: Math.atan2(y, x), r0, len: Math.max(dist - edge - 8 - r0, 0), ux, uy };
+    R,
+    r,
+    wedges: SECTIONS.map((_, i) => {
+      const a = -Math.PI / 2 + i * step;
+      const [x0, y0] = pt(R, a - step / 2 + gap / R);
+      const [x1, y1] = pt(R, a + step / 2 - gap / R);
+      const [x2, y2] = pt(r, a + step / 2 - gap / r);
+      const [x3, y3] = pt(r, a - step / 2 + gap / r);
+      const [xm, ym] = pt(R, a);
+      const xs = [x0, x1, x2, x3, xm];
+      const ys = [y0, y1, y2, y3, ym];
+      const left = Math.min(...xs);
+      const top = Math.min(...ys);
+      const [lx, ly] = pt(r + (R - r) * 0.56, a);
+      return {
+        d: `M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${r} ${r} 0 0 0 ${f(x3)} ${f(y3)}Z`,
+        box: { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top },
+        lx,
+        ly,
+        ux: Math.cos(a),
+        uy: Math.sin(a),
+      };
     }),
   };
 }
 
-export function Orb({
-  meta,
-  docked,
-  onOpenChange,
-  onHome,
-}: {
-  meta: Record<string, string>;
-  docked: boolean;
-  onOpenChange: (open: boolean) => void;
-  onHome: () => void;
-}) {
+export function Orb({ meta, onOpenChange }: { meta: Record<string, string>; onOpenChange: (open: boolean) => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -90,6 +89,7 @@ export function Orb({
   const [hover, setHover] = useState<number | null>(null);
   const [transit, setTransit] = useState<Transit | null>(null);
   const [warm, setWarm] = useState(false);
+  const [landed, setLanded] = useState(false);
 
   // Orb centre and scale, driven by hand so the path can curve.
   const cx = useMotionValue(-400);
@@ -106,6 +106,9 @@ export function Orb({
   const irisO = useMotionValue(1);
   const ix = useTransform(cx, (v) => v - irisD.current / 2);
   const iy = useTransform(cy, (v) => v - irisD.current / 2);
+
+  const transitRef = useRef(transit);
+  transitRef.current = transit;
 
   const setOpen = useCallback(
     (v: boolean) => {
@@ -145,13 +148,13 @@ export function Orb({
     SECTIONS.forEach((s) => router.prefetch(s.path));
   }, [router]);
 
-  // Draw the menu once, invisibly, while the page is idle, so the browser has
-  // its fonts and layers ready and the first real open is as quick as the rest.
+  // Draw the menu once, invisibly, while the page is idle, so its photos are
+  // decoded and its layers ready before the first real open.
   useEffect(() => {
     let off = 0;
     const on = () => {
       setWarm(true);
-      off = window.setTimeout(() => setWarm(false), 700);
+      off = window.setTimeout(() => setWarm(false), 900);
     };
     const idle = window.requestIdleCallback ? window.requestIdleCallback(on, { timeout: 4000 }) : window.setTimeout(on, 2500);
     return () => {
@@ -161,7 +164,19 @@ export function Orb({
     };
   }, []);
 
-  const state: State = transit?.phase === "cover" || open ? "open" : docked ? "corner" : "home";
+  // A card elsewhere on the page asks to be opened.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const { i, rect } = (e as CustomEvent<OrbGo>).detail;
+      if (transitRef.current) return;
+      if (reduce) return router.push(SECTIONS[i].path);
+      setTransit({ i, phase: "cover", card: rect });
+    };
+    window.addEventListener(ORB_GO, on);
+    return () => window.removeEventListener(ORB_GO, on);
+  }, [reduce, router]);
+
+  const state: State = open || (transit?.phase === "cover" && !transit.card) ? "open" : "corner";
   if (vp) baseRef.current = sizes(vp).base;
 
   // ---- Flight: a quadratic curve between where the orb is and where it should be.
@@ -171,6 +186,7 @@ export function Orb({
     const to = place(state, vp);
     const prev = last.current;
     last.current = state;
+    setLanded(false);
 
     const setSkin = (a: number, st: number) => {
       if (skin.current) skin.current.style.transform = st ? `rotate(${a}rad) scale(${1 + st}, ${1 - st * 0.55}) rotate(${-a}rad)` : "";
@@ -181,6 +197,7 @@ export function Orb({
       cx.set(to.x);
       cy.set(to.y);
       const c = animate(sc, to.s, reduce ? { duration: 0 } : { type: "spring", stiffness: 150, damping: 15, delay: 0.55 });
+      c.then(() => setLanded(true));
       return () => c.stop();
     }
     // Resize, or reduced motion: jump.
@@ -188,6 +205,7 @@ export function Orb({
       cx.set(to.x);
       cy.set(to.y);
       sc.set(to.s);
+      setLanded(true);
       return;
     }
 
@@ -229,6 +247,7 @@ export function Orb({
     });
     let jelly: ReturnType<typeof animate> | undefined;
     flight.then(() => {
+      setLanded(true);
       // Land with a wobble: the stretch springs back through zero.
       jelly = animate(st, 0, { type: "spring", stiffness: 420, damping: 9, velocity: -4, onUpdate: (v) => setSkin(a, v), onComplete: () => setSkin(0, 0) });
     });
@@ -241,30 +260,28 @@ export function Orb({
   // ---- Zoom-through transition.
   useEffect(() => {
     if (!vp || transit?.phase !== "cover") return;
-    const { base } = sizes(vp);
-    irisD.current = Math.hypot(vp.w, vp.h) + 60;
-    irisK.set((CORE * base * place("open", vp).s) / irisD.current);
+    const o = place(transit.card ? "corner" : "open", vp);
+    const far = Math.max(Math.hypot(o.x, o.y), Math.hypot(vp.w - o.x, o.y), Math.hypot(o.x, vp.h - o.y), Math.hypot(vp.w - o.x, vp.h - o.y));
+    irisD.current = Math.ceil(far * 2 + 40);
+    irisK.set((CORE * sizes(vp).base * o.s) / irisD.current);
     irisO.set(1);
     const path = SECTIONS[transit.i].path;
-    const c = animate(irisK, 1, { duration: 0.7, ease: IRIS, delay: 0.3 });
+    const c = animate(irisK, 1, transit.card ? { duration: 0.75, ease: IRIS, delay: 0.7 } : { duration: 0.7, ease: IRIS, delay: 0.3 });
     c.then(() => router.push(path));
     return () => c.stop();
   }, [transit, vp, irisK, irisO, router]);
 
   // The new page has rendered under the iris: shrink it back into the orb.
-  const transitRef = useRef(transit);
-  transitRef.current = transit;
   useEffect(() => {
     const t = transitRef.current;
     if (!t || t.phase !== "cover") return;
-    const id = window.setTimeout(() => setTransit({ ...t, phase: "reveal" }), 220);
+    const id = window.setTimeout(() => setTransit({ i: t.i, phase: "reveal" }), 220);
     return () => window.clearTimeout(id);
   }, [pathname]);
 
   useEffect(() => {
     if (!vp || transit?.phase !== "reveal") return;
-    const { base } = sizes(vp);
-    const end = (CORE * base * place(docked ? "corner" : "home", vp).s) / irisD.current;
+    const end = (CORE * sizes(vp).base * place("corner", vp).s) / irisD.current;
     const k = animate(irisK, end, { duration: 0.95, ease: FLIGHT });
     const o = animate(irisO, 0, { duration: 0.3, delay: 0.7 });
     o.then(() => setTransit(null));
@@ -272,23 +289,24 @@ export function Orb({
       k.stop();
       o.stop();
     };
-  }, [transit, vp, docked, irisK, irisO]);
+  }, [transit, vp, irisK, irisO]);
 
   if (!vp) return null;
 
   const { base } = sizes(vp);
-  const map = layout(vp);
+  const wheel = ring(vp);
   const current = SECTIONS.findIndex((s) => s.id === sectionFor(pathname)?.id);
   const active = hover !== null ? SECTIONS[hover] : null;
   const going = transit ? SECTIONS[transit.i] : null;
-  const leaving = transit?.phase === "cover";
+  const leaving = transit?.phase === "cover" && !transit.card;
+  const corner = place("corner", vp);
 
   function pick(i: number) {
     if (transit) return;
     const s = SECTIONS[i];
     if (i === current) {
-      if (s.path === "/") onHome();
       setOpen(false);
+      if (s.path === "/") window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     if (reduce) {
@@ -299,11 +317,19 @@ export function Orb({
     setTransit({ i, phase: "cover" });
   }
 
+  // When the flying card lands, the orb gulps it.
+  const gulp = () => {
+    const s = sc.get();
+    animate(sc, [s, s * 1.2, s], { duration: 0.5, ease: [0.34, 1.56, 0.64, 1] });
+  };
+
   const view = going && leaving ? "going" : state;
+  const cxp = vp.w / 2;
+  const cyp = vp.h / 2;
 
   return (
     <>
-      {/* Node map overlay */}
+      {/* The ring menu */}
       <AnimatePresence>
         {(open || warm) && (
           <motion.div
@@ -320,70 +346,52 @@ export function Orb({
             <button
               type="button"
               aria-label="Close menu"
+              tabIndex={-1}
               onClick={() => !transit && setOpen(false)}
               className="absolute inset-0 cursor-default bg-paper/[0.96]"
             />
-            {/* connectors */}
-            {map.nodes.map((n, i) => (
-              <span
-                key={`l${i}`}
-                aria-hidden
-                className={`link ${hover === i || transit?.i === i ? "is-on" : ""}`}
-                style={{ width: n.len, transform: `rotate(${n.angle}rad) translateX(${n.r0}px)`, ["--i" as string]: i, ["--len" as string]: `${n.len}px` }}
-              >
-                <span className="link-line" />
-                <span className="link-packet" />
-              </span>
-            ))}
-            {/* nodes */}
+            {/* a slow dial around the ring */}
+            <span
+              aria-hidden
+              className="ring-dial"
+              style={{ left: cxp - wheel.R - 16, top: cyp - wheel.R - 16, width: wheel.R * 2 + 32, height: wheel.R * 2 + 32 }}
+            />
             {SECTIONS.map((s, i) => {
-              const n = map.nodes[i];
+              const w = wheel.wedges[i];
               const here = current === i;
-              const picked = transit?.i === i;
+              const picked = transit?.i === i && leaving;
               return (
                 <div
                   key={s.id}
-                  role="menuitem"
-                  tabIndex={open ? 0 : -1}
-                  aria-label={`${s.title}: ${meta[s.id] ?? ""}`}
-                  className={`node absolute cursor-pointer outline-none ${picked ? "is-picked" : leaving ? "is-dropped" : ""}`}
-                  style={{
-                    left: vp.w / 2 + n.x - map.cw / 2,
-                    top: vp.h / 2 + n.y - map.ch / 2,
-                    width: map.cw,
-                    height: map.ch,
-                    ["--i" as string]: i,
-                    ["--fx" as string]: `${-n.x}px`,
-                    ["--fy" as string]: `${-n.y}px`,
-                    ["--ox" as string]: `${n.ux * 8}px`,
-                    ["--oy" as string]: `${n.uy * 8}px`,
-                  }}
-                  onMouseEnter={() => !transit && setHover(i)}
-                  onMouseLeave={() => setHover(null)}
-                  onFocus={() => !transit && setHover(i)}
-                  onBlur={() => setHover(null)}
-                  onClick={() => pick(i)}
-                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pick(i))}
+                  className={`wedge pointer-events-none absolute ${picked ? "is-picked" : leaving ? "is-dropped" : ""}`}
+                  style={{ left: cxp - wheel.R, top: cyp - wheel.R, width: wheel.R * 2, height: wheel.R * 2, ["--i" as string]: i }}
                 >
                   <div
-                    className={`node-card relative flex h-full flex-col justify-center overflow-visible rounded-lg border bg-white px-3 shadow-[0_2px_0_rgba(21,20,15,0.06)] ${
-                      here ? "border-dashed border-accent/60" : "border-line"
-                    } ${map.small ? "" : "pl-4"}`}
+                    role="menuitem"
+                    tabIndex={open ? 0 : -1}
+                    aria-label={`${s.title}: ${meta[s.id] ?? ""}`}
+                    className={`wedge-face pointer-events-auto absolute inset-0 cursor-pointer outline-none ${here ? "is-here" : ""}`}
+                    style={{ clipPath: `path('${w.d}')`, ["--ux" as string]: w.ux, ["--uy" as string]: w.uy }}
+                    onMouseEnter={() => !transit && setHover(i)}
+                    onMouseLeave={() => setHover(null)}
+                    onFocus={() => !transit && setHover(i)}
+                    onBlur={() => setHover(null)}
+                    onClick={() => pick(i)}
+                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pick(i))}
                   >
-                    <span aria-hidden className="node-bar absolute top-2 bottom-2 left-0 w-[3px] rounded-r bg-accent" />
-                    <span aria-hidden className="node-corner tl" />
-                    <span aria-hidden className="node-corner br" />
-                    <span className="flex items-center justify-between font-mono text-[0.58rem] tracking-[0.1em] text-accent uppercase">
-                      <span>
-                        {s.n}
-                        {!map.small && <span className="text-ink-3"> · {s.path === "/" ? "/home" : s.path}</span>}
-                      </span>
-                      <span className="node-go text-ink">→</span>
+                    <span className="absolute bg-ink" style={w.box}>
+                      <Image src={s.img} alt="" fill sizes={`${Math.ceil(Math.max(w.box.width, w.box.height))}px`} className="wedge-img object-cover" style={{ objectPosition: s.pos }} />
                     </span>
-                    <span className={`font-display leading-tight font-extrabold tracking-[-0.02em] text-ink ${map.small ? "text-[0.95rem]" : "text-[1.15rem]"}`}>{s.label}</span>
-                    {!map.small && (
-                      <span className="truncate font-mono text-[0.58rem] tracking-[0.06em] text-ink-3 uppercase">{here ? "● you are here" : meta[s.id] ?? ""}</span>
-                    )}
+                    <span aria-hidden className="wedge-shade absolute inset-0" />
+                    <span aria-hidden className="wedge-tint absolute inset-0" />
+                    <span
+                      className="absolute -translate-x-1/2 -translate-y-1/2 text-center whitespace-nowrap text-paper"
+                      style={{ left: w.lx, top: w.ly }}
+                    >
+                      <span className="block font-mono text-[0.58rem] tracking-[0.14em] text-accent-2">{here ? "● here" : s.n}</span>
+                      <span className={`font-display block leading-none font-extrabold tracking-[-0.02em] ${wheel.small ? "mt-0.5 text-[0.9rem]" : "mt-1 text-[1.3rem]"}`}>{s.label}</span>
+                      {!wheel.small && <span className="wedge-meta mt-1.5 block max-w-[9rem] truncate font-mono text-[0.55rem] tracking-[0.08em] uppercase">{meta[s.id] ?? ""}</span>}
+                    </span>
                   </div>
                 </div>
               );
@@ -413,6 +421,11 @@ export function Orb({
         />
       )}
 
+      {/* A card from the page, flying into the corner orb */}
+      {transit?.phase === "cover" && transit.card && (
+        <Flyer key={transit.i} rect={transit.card} to={corner} section={SECTIONS[transit.i]} onLand={gulp} />
+      )}
+
       {/* The orb */}
       <motion.button
         type="button"
@@ -433,13 +446,6 @@ export function Orb({
 
             <span className="orb-core absolute inset-[10%] grid place-items-center overflow-hidden text-paper">
               <AnimatePresence mode="popLayout" initial={false}>
-                {view === "home" && (
-                  <motion.span key="home" className="text-center" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.2 }}>
-                    <span className="font-display block text-[1.1rem] leading-none font-extrabold tracking-[0.02em] lg:text-[1.4rem]">ACCESS</span>
-                    <span className="orb-bar mx-auto mt-2 block h-[2px] w-10 rounded-full bg-accent lg:w-12" />
-                    <span className="mt-2 block font-mono text-[0.46rem] tracking-[0.16em] uppercase opacity-55 lg:text-[0.55rem]">open menu</span>
-                  </motion.span>
-                )}
                 {view === "corner" && (
                   <motion.span key="corner" className="grid h-full w-full place-items-center" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.2 }}>
                     <span className="font-display col-start-1 row-start-1 text-[2.8rem] leading-none font-extrabold tracking-[-0.04em] transition-[transform,opacity] duration-300 lg:text-[3.4rem] [.orb-btn:hover_&]:-translate-y-8 [.orb-btn:hover_&]:opacity-0">
@@ -481,6 +487,85 @@ export function Orb({
           </span>
         </span>
       </motion.button>
+
+      {/* Photo deck fanned out behind the docked orb (a sibling, so orb hover can fan it wider) */}
+      <Deck show={state === "corner" && landed && !transit} x={corner.x} y={corner.y} />
     </>
+  );
+}
+
+/**
+ * Five small prints around the top-right of the docked orb. Every few seconds
+ * the deck deals: each print slides one slot along the arc, the last one
+ * drops away, and a new one comes out from behind the orb.
+ */
+function Deck({ show, x, y }: { show: boolean; x: number; y: number }) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!show) return;
+    const id = window.setInterval(() => !document.hidden && setTick((t) => t + 1), 2800);
+    return () => window.clearInterval(id);
+  }, [show]);
+
+  return (
+    <div aria-hidden className={`deck ${show ? "is-on" : ""}`} style={{ left: x, top: y }}>
+      {[0, 1, 2, 3, 4].map((c) => {
+        const slot = (c + tick) % 5;
+        const s = SECTIONS[(((tick - slot) % SECTIONS.length) + SECTIONS.length) % SECTIONS.length];
+        return (
+          <span key={c} className="deck-card" data-slot={slot}>
+            <Image src={s.img} alt="" fill sizes="64px" className="object-cover" style={{ objectPosition: s.pos }} />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A copy of a picked card that flies along a curve into the corner orb and rounds off as it lands. */
+function Flyer({ rect, to, section, onLand }: { rect: Rect; to: { x: number; y: number }; section: (typeof SECTIONS)[number]; onLand: () => void }) {
+  const el = useRef<HTMLDivElement>(null);
+  const land = useRef(onLand);
+  land.current = onLand;
+
+  const tx = to.x;
+  const ty = to.y;
+  useEffect(() => {
+    const node = el.current;
+    if (!node) return;
+    const to = { x: tx, y: ty };
+    const from = { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const ctl = { x: (from.x + to.x) / 2 - dy * 0.28, y: (from.y + to.y) / 2 + dx * 0.28 };
+    const set = (k: number) => {
+      const u = 1 - k;
+      const x = u * u * from.x + 2 * u * k * ctl.x + k * k * to.x;
+      const y = u * u * from.y + 2 * u * k * ctl.y + k * k * to.y;
+      const q = Math.min(1, k * 1.25); // the size settles a little before the position
+      const w = rect.w + (CORNER - rect.w) * q;
+      const h = rect.h + (CORNER - rect.h) * q;
+      node.style.width = `${w}px`;
+      node.style.height = `${h}px`;
+      node.style.borderRadius = `${6 + (CORNER / 2 - 6) * q}px`;
+      node.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, 0)`;
+    };
+    set(0);
+    const fly = animate(0, 1, { duration: 0.62, ease: [0.55, 0, 0.2, 1], onUpdate: set });
+    let fade: ReturnType<typeof animate> | undefined;
+    fly.then(() => {
+      land.current();
+      fade = animate(node, { opacity: 0 }, { duration: 0.18 });
+    });
+    return () => {
+      fly.stop();
+      fade?.stop();
+    };
+  }, [rect, tx, ty]);
+
+  return (
+    <div ref={el} aria-hidden className="pointer-events-none fixed top-0 left-0 z-[96] overflow-hidden bg-ink shadow-[0_18px_40px_-16px_rgb(21_20_15/0.6)]" style={{ willChange: "transform" }}>
+      <Image src={section.img} alt="" fill sizes="420px" className="object-cover" style={{ objectPosition: section.pos }} />
+    </div>
   );
 }

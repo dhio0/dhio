@@ -3,7 +3,7 @@ import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { Ambient } from "@/components/site/Ambient";
 import { SiteShell } from "@/components/site/SiteShell";
-import { listCertifications, listProjects } from "@/lib/repo";
+import { getSectionMeta } from "@/lib/sectionMeta";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -39,21 +39,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#f2f0ea" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Short descriptions for the section ring, counted from the content.
-  const [entries, certs] = await Promise.all([listProjects(), listCertifications()]);
-  const count = (c: string) => entries.filter((e) => e.category === c);
-  const projects = count("project");
-  const labs = count("lab");
-  const meta: Record<string, string> = {
-    about: "who I am · home",
-    projects: `${projects.length} ${projects.length === 1 ? "tool" : "tools"} I built`,
-    lab: labs.map((l) => l.title).join(" · ") || "home lab",
-    ctf: "challenges I wrote",
-    record: "CSC · BINUS",
-    credentials: `${certs.length} certificates`,
-    toolkit: "skills + receipts",
-    contact: "WA · email",
-  };
+  const meta = await getSectionMeta();
 
   return (
     <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable}`}>

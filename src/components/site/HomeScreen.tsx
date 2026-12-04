@@ -4,9 +4,9 @@ import { SubjectPhoto } from "../SubjectPhoto";
 
 /**
  * The hero: exactly one viewport. Name, headline and toolbox on the left,
- * photo and key facts on the right, and an empty column in the middle where
- * the navigation orb waits (bottom-centre on phones). Sizes follow the
- * viewport height so everything fits on short screens too. About follows below.
+ * photo and key facts on the right. Sizes follow the viewport height so
+ * everything fits on short screens too. About and the clothesline of
+ * sections follow below.
  */
 export function HomeScreen({ profile }: { profile: Profile }) {
   const [first, last] = profile.name.split(" ");
@@ -23,14 +23,14 @@ export function HomeScreen({ profile }: { profile: Profile }) {
   ];
 
   return (
-    <section className="relative flex h-svh flex-col overflow-hidden pt-[78px] pb-[188px] lg:pb-[6vh]">
+    <section className="relative flex h-svh flex-col overflow-hidden pt-[96px] pb-[9vh] lg:pt-[78px] lg:pb-[7vh]">
       <div className="shell flex min-h-0 flex-1 flex-col">
         <Reveal y={0} className="flex items-center justify-between gap-4 border-b border-line pb-2.5">
           <span className="label">Case file · DP-2026</span>
           <span className="label hidden lg:inline">{profile.focus.join(" · ")}</span>
         </Reveal>
 
-        <div className="grid min-h-0 flex-1 content-start gap-x-8 gap-y-[2.2vh] pt-[2.5vh] lg:grid-cols-[minmax(0,1fr)_220px_auto] lg:content-stretch lg:items-center">
+        <div className="grid min-h-0 flex-1 content-start gap-x-8 gap-y-[2.2vh] pt-[2.5vh] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-[6vw] lg:content-stretch lg:items-center">
           {/* Left: who */}
           <div className="min-w-0">
             <h1 className="font-display text-[min(18vw,10vh)] leading-[0.82] font-extrabold tracking-[-0.055em] [font-stretch:88%] lg:text-[min(9.6vw,19vh)]">
@@ -61,9 +61,6 @@ export function HomeScreen({ profile }: { profile: Profile }) {
             </Reveal>
           </div>
 
-          {/* Middle: reserved for the orb */}
-          <div aria-hidden className="hidden lg:block" />
-
           {/* Right: photo + facts (side by side on phones) */}
           <div className="flex min-w-0 items-end gap-4 lg:w-[min(27vh,290px)] lg:flex-col lg:items-stretch lg:gap-[2vh]">
             <div className="w-[min(30vw,14vh)] shrink-0 lg:w-full">
@@ -83,8 +80,8 @@ export function HomeScreen({ profile }: { profile: Profile }) {
         </div>
       </div>
 
-      {/* scroll cue (desktop; on phones the orb sits here) */}
-      <div className="fade-in-late absolute bottom-[2.2vh] left-1/2 hidden -translate-x-1/2 lg:block">
+      {/* scroll cue */}
+      <div className="fade-in-late absolute bottom-[2.2vh] left-1/2 -translate-x-1/2">
         <a href="#about" className="group flex items-center gap-3 font-mono text-[0.62rem] tracking-[0.14em] text-ink-3 uppercase transition-colors hover:text-ink">
           <span className="relative block h-7 w-[18px] rounded-full border border-ink/25">
             <span className="scroll-cue absolute top-1.5 left-1/2 h-1.5 w-[3px] rounded-full bg-accent" />

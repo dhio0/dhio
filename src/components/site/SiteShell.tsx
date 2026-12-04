@@ -9,9 +9,8 @@ import { SECTIONS, sectionFor } from "@/lib/sections";
 import { Orb } from "./Orb";
 
 /**
- * Persistent frame around every page: the navigation orb, a Home button and
- * breadcrumb beside it, and a scroll progress line. On the home page the orb
- * waits in the middle of the hero and docks in the corner once you scroll on.
+ * Persistent frame around every page: the navigation orb in the top-left
+ * corner, a Home button and breadcrumb beside it, and a scroll progress line.
  * The admin area gets none of this.
  */
 export function SiteShell({ meta, children }: { meta: Record<string, string>; children: React.ReactNode }) {
@@ -52,51 +51,44 @@ export function SiteShell({ meta, children }: { meta: Record<string, string>; ch
 
   if (admin) return <>{children}</>;
 
-  const docked = !home || past;
   const section = home ? (past ? SECTIONS[0] : null) : sectionFor(pathname);
 
   return (
     <>
-      <Orb meta={meta} docked={docked} onOpenChange={onOpenChange} onHome={toTop} />
+      <Orb meta={meta} onOpenChange={onOpenChange} />
 
       {/* Home button + breadcrumb, beside the docked orb */}
-      <AnimatePresence>
-        {docked && (
-          <motion.div
-            key="crumbs"
-            className="fixed top-[29px] left-[86px] z-[80] flex items-center gap-2"
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
+      <motion.div
+        className="fixed top-[29px] left-[106px] z-[80] flex items-center gap-2"
+        initial={{ opacity: 0, x: -16 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
+      >
+        <HomeButton home={home} onTop={toTop} />
+        {section && (
+          <nav
+            aria-label="Breadcrumb"
+            className="glass hidden items-center gap-2 rounded-full px-3 py-[7px] font-mono text-[0.66rem] tracking-[0.06em] uppercase sm:flex"
           >
-            <HomeButton home={home} onTop={toTop} />
-            {section && (
-              <nav
-                aria-label="Breadcrumb"
-                className="glass hidden items-center gap-2 rounded-full px-3 py-[7px] font-mono text-[0.66rem] tracking-[0.06em] uppercase sm:flex"
+            <span className="text-accent">{section.n}</span>
+            <span className="h-3 w-px bg-ink/15" />
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={section.id}
+                className="text-ink"
+                initial={{ y: 10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -10, opacity: 0 }}
+                transition={{ duration: 0.3 }}
               >
-                <span className="text-accent">{section.n}</span>
-                <span className="h-3 w-px bg-ink/15" />
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={section.id}
-                    className="text-ink"
-                    initial={{ y: 10, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -10, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    {section.title}
-                  </motion.span>
-                </AnimatePresence>
-              </nav>
-            )}
-          </motion.div>
+                {section.title}
+              </motion.span>
+            </AnimatePresence>
+          </nav>
         )}
-      </AnimatePresence>
+      </motion.div>
 
-      <Progress hidden={!docked} />
+      <Progress />
 
       {children}
     </>
@@ -131,13 +123,13 @@ function HomeButton({ home, onTop }: { home: boolean; onTop: () => void }) {
   );
 }
 
-function Progress({ hidden }: { hidden: boolean }) {
+function Progress() {
   const { scrollYProgress } = useScroll();
   const x = useSpring(scrollYProgress, { stiffness: 160, damping: 30, mass: 0.3 });
   return (
     <motion.div
       aria-hidden
-      style={{ scaleX: x, opacity: hidden ? 0 : 1 }}
+      style={{ scaleX: x }}
       className="fixed top-0 left-0 z-[85] h-[2px] w-full origin-left bg-gradient-to-r from-accent to-accent-2"
     />
   );
