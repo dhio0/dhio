@@ -35,6 +35,7 @@ export const projectInput = z.object({
     .trim()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Lowercase letters, numbers and dashes")
     .max(60),
+  category: z.enum(["project", "lab", "ctf"]).default("project"),
   title: text(80),
   tagline: text(200),
   year: z.string().regex(/^\d{4}$/),

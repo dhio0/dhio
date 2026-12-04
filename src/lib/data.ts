@@ -53,6 +53,7 @@ export const pillars: Pillar[] = [
 export const projects: Project[] = [
   {
     slug: "webforensics",
+    category: "project",
     code: "001",
     title: "webforensics",
     tagline: "Reconstructs how a website was compromised, from the webroot back to the entry point.",
@@ -78,6 +79,7 @@ export const projects: Project[] = [
   },
   {
     slug: "webxplo",
+    category: "project",
     code: "002",
     title: "webxplo",
     tagline: "Web reconnaissance with an AI advisor that suggests where to look, never how to exploit.",
@@ -106,9 +108,10 @@ export const projects: Project[] = [
   },
   {
     slug: "ctf-challenges",
+    category: "ctf",
     code: "003",
-    title: "CTF challenges",
-    tagline: "Web exploitation challenges built to be broken, but only the intended way.",
+    title: "Web exploitation challenges",
+    tagline: "Written for the BINUS Cyber Security Community; one ran in CSC CTF Contest 2026.",
     year: "2026",
     kind: "Challenge author · Flask · Docker",
     problem:
@@ -127,6 +130,7 @@ export const projects: Project[] = [
   },
   {
     slug: "siem-lab",
+    category: "lab",
     code: "004",
     title: "SIEM lab",
     tagline: "An attack-and-detect home lab: I run the attack, then catch it in Splunk.",
@@ -244,18 +248,19 @@ const P = (label: string, slug: string) => ({ label, kind: "project" as const, h
 const LAB = { label: "Home lab", kind: "lab" as const };
 const GCERT = { label: "Google certificate", kind: "cert" as const, href: "#credentials" };
 const CSC = { label: "CSC R&D", kind: "org" as const, href: "#record" };
-const SIEM = P("SIEM lab", "siem-lab");
+const SIEM = { label: "SIEM lab", kind: "lab" as const, href: "#lab" };
+const CTF = (label: string) => ({ label, kind: "ctf" as const, href: "#ctf" });
 
 export const skills: SkillGroup[] = [
   {
     group: "Offense",
     note: "Finding and proving web vulnerabilities",
     skills: [
-      { name: "Web application security", evidence: [P("CTF challenges", "ctf-challenges"), P("webxplo", "webxplo"), CSC] },
+      { name: "Web application security", evidence: [CTF("CTF challenges"), P("webxplo", "webxplo"), CSC] },
       { name: "Penetration testing & vulnerability assessment", evidence: [CSC, GCERT] },
-      { name: "Burp Suite", evidence: [P("Registry & Furab", "ctf-challenges")] },
+      { name: "Burp Suite", evidence: [CTF("Registry & Furab")] },
       { name: "Metasploit · Hydra", evidence: [SIEM] },
-      { name: "Capture the Flag", evidence: [CSC, P("CTF challenges", "ctf-challenges")] },
+      { name: "Capture the Flag", evidence: [CSC, CTF("CTF challenges")] },
     ],
   },
   {
@@ -274,9 +279,9 @@ export const skills: SkillGroup[] = [
     group: "Build",
     note: "What the tools and labs are made of",
     skills: [
-      { name: "Python", evidence: [P("webforensics", "webforensics"), P("webxplo", "webxplo"), P("Registry", "ctf-challenges")] },
+      { name: "Python", evidence: [P("webforensics", "webforensics"), P("webxplo", "webxplo"), CTF("Registry")] },
       { name: "Linux & Bash", evidence: [SIEM, CSC, P("webforensics", "webforensics")] },
-      { name: "Docker", evidence: [P("Registry", "ctf-challenges"), P("webforensics lab", "webforensics")] },
+      { name: "Docker", evidence: [CTF("Registry"), P("webforensics lab", "webforensics")] },
       { name: "Git & GitHub", evidence: [{ label: "Every project", kind: "project", href: "https://github.com/dhio0" }] },
       { name: "Java · C++", evidence: [{ label: "BNCC course", kind: "course", href: "#credentials" }, { label: "BINUS", kind: "course" }] },
     ],

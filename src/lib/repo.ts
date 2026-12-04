@@ -47,6 +47,7 @@ function toProject(r: ProjectRow): Project {
     evidence: r.evidence,
     stack: r.stack,
     links: r.links,
+    category: r.category,
     showcase: (r.showcase as Project["showcase"]) ?? null,
     pipeline: r.pipeline ?? null,
     cover: r.cover ?? null,

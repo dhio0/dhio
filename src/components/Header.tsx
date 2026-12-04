@@ -6,10 +6,12 @@ import { ease } from "./motion";
 
 const NAV = [
   { id: "profile", n: "01", label: "Profile" },
-  { id: "cases", n: "02", label: "Cases" },
-  { id: "record", n: "03", label: "Record" },
-  { id: "credentials", n: "04", label: "Credentials" },
-  { id: "toolkit", n: "05", label: "Toolkit" },
+  { id: "projects", n: "02", label: "Projects" },
+  { id: "lab", n: "03", label: "Lab" },
+  { id: "ctf", n: "04", label: "CTF" },
+  { id: "record", n: "05", label: "Record" },
+  { id: "credentials", n: "06", label: "Credentials" },
+  { id: "toolkit", n: "07", label: "Toolkit" },
 ];
 
 export function Header() {
@@ -53,7 +55,7 @@ export function Header() {
             <span className="font-display text-[0.9rem] font-bold tracking-tight">Dhio Padda</span>
           </a>
 
-          <nav aria-label="Sections" className="hidden items-center gap-7 lg:flex">
+          <nav aria-label="Sections" className="hidden items-center gap-5 xl:flex 2xl:gap-7">
             {NAV.map((item) => (
               <a
                 key={item.id}
@@ -81,7 +83,7 @@ export function Header() {
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               onClick={() => setOpen((o) => !o)}
-              className="hx grid h-8 w-8 place-items-center rounded-lg border border-line lg:hidden"
+              className="hx grid h-8 w-8 place-items-center rounded-lg border border-line xl:hidden"
             >
               <span className="relative block h-2.5 w-4">
                 <span
@@ -100,14 +102,14 @@ export function Header() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-40 bg-paper pt-16 lg:hidden"
+            className="fixed inset-0 z-40 bg-paper pt-16 xl:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.55, ease }}
           >
             <nav aria-label="Sections" className="shell flex flex-col pt-8">
-              {[...NAV, { id: "contact", n: "06", label: "Contact" }].map((item, i) => (
+              {[...NAV, { id: "contact", n: "08", label: "Contact" }].map((item, i) => (
                 <motion.a
                   key={item.id}
                   href={`#${item.id}`}

@@ -5,7 +5,7 @@ export function GET() {
     version: 1,
     endpoints: {
       "GET /api/profile": "Profile and focus areas",
-      "GET /api/projects": "All projects (case files)",
+      "GET /api/projects": "Projects, lab and CTF entries (?category=project|lab|ctf, ?stack=)",
       "GET /api/projects/{slug}": "One project by slug",
       "GET /api/experience": "Organisations and roles",
       "GET /api/certifications": "Certificates",

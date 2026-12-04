@@ -46,6 +46,8 @@ export type Project = {
   evidence: string[];
   stack: string[];
   links: Link[];
+  /** Section it appears in: things I built, home-lab practice, or CTF challenges I authored. */
+  category: "project" | "lab" | "ctf";
   /** Full-width interactive showcase built from my own screenshots. */
   showcase?: "webforensics" | "registry" | "siem" | null;
   /** Optional ordered steps drawn as a pipeline. */
@@ -90,7 +92,7 @@ export type Certification = {
   summary: string;
 };
 
-export type EvidenceKind = "project" | "lab" | "cert" | "org" | "course";
+export type EvidenceKind = "project" | "lab" | "ctf" | "cert" | "org" | "course";
 
 export type Skill = {
   name: string;

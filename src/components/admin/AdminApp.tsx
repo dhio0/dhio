@@ -22,7 +22,7 @@ type RoleRow = typeof roles.$inferSelect;
 type CertRow = typeof certifications.$inferSelect;
 
 const TABS = [
-  { id: "projects", label: "Projects" },
+  { id: "projects", label: "Projects · Lab · CTF" },
   { id: "roles", label: "Experience" },
   { id: "certs", label: "Certificates" },
 ] as const;
@@ -127,11 +127,30 @@ function ListShell({
   );
 }
 
-function Row({ title, meta, onEdit, onDelete }: { title: string; meta: string; onEdit: () => void; onDelete: () => void }) {
+function Row({
+  title,
+  meta,
+  badge,
+  onEdit,
+  onDelete,
+}: {
+  title: string;
+  meta: string;
+  badge?: string;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
       <div className="min-w-0">
-        <p className="truncate font-medium">{title}</p>
+        <p className="flex items-center gap-2 truncate font-medium">
+          {badge && (
+            <span className="shrink-0 rounded border border-line px-1.5 py-px font-mono text-[0.6rem] tracking-[0.06em] text-ink-3 uppercase">
+              {badge}
+            </span>
+          )}
+          {title}
+        </p>
         <p className="truncate font-mono text-[0.72rem] text-ink-3">{meta}</p>
       </div>
       <div className="flex gap-2">
@@ -246,6 +265,7 @@ function useEditor<Draft>(endpoint: string, toBody: (d: Draft) => unknown, reloa
 
 type ProjectDraft = {
   slug: string;
+  category: "project" | "lab" | "ctf";
   slugTouched: boolean;
   title: string;
   tagline: string;
@@ -261,6 +281,8 @@ type ProjectDraft = {
   published: boolean;
 };
 
+const CATEGORY_LABEL = { project: "Project", lab: "Lab", ctf: "CTF" } as const;
+
 const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -274,6 +296,7 @@ function ProjectsManager({ blob }: { blob: boolean }) {
     "/api/admin/projects",
     (d) => ({
       slug: d.slug,
+      category: d.category,
       title: d.title,
       tagline: d.tagline,
       year: d.year,
@@ -295,6 +318,7 @@ function ProjectsManager({ blob }: { blob: boolean }) {
 
   const blank: ProjectDraft = {
     slug: "",
+    category: "project",
     slugTouched: false,
     title: "",
     tagline: "",
@@ -313,17 +337,19 @@ function ProjectsManager({ blob }: { blob: boolean }) {
 
   return (
     <>
-      <ListShell title="Projects" count={rows?.length ?? null} onNew={() => ed.open(blank, null)} error={error}>
+      <ListShell title="Projects, lab & CTF" count={rows?.length ?? null} onNew={() => ed.open(blank, null)} error={error}>
         {rows?.map((p) => (
           <Row
             key={p.id}
             title={`${p.code} · ${p.title}${p.published ? "" : " (draft)"}`}
+            badge={CATEGORY_LABEL[p.category]}
             meta={`${p.kind} · ${p.year}${p.showcase ? " · has built-in showcase" : ""}`}
             onEdit={() =>
               ed.open(
                 {
                   slug: p.slug,
                   slugTouched: true,
+                  category: p.category,
                   title: p.title,
                   tagline: p.tagline,
                   year: p.year,
@@ -360,6 +386,17 @@ function ProjectsManager({ blob }: { blob: boolean }) {
             </Field>
             <Field label="Tagline" wide>
               <TextInput required value={d.tagline} onChange={(e) => ed.set({ tagline: e.target.value })} />
+            </Field>
+            <Field label="Section" hint="Where it appears on the site">
+              <select
+                className={`${inputCls} h-10`}
+                value={d.category}
+                onChange={(e) => ed.set({ category: e.target.value as ProjectDraft["category"] })}
+              >
+                <option value="project">Projects · a tool I built</option>
+                <option value="lab">Lab · home-lab practice</option>
+                <option value="ctf">CTF · a challenge I authored</option>
+              </select>
             </Field>
             <Field label="Kind" hint="e.g. Recon tool · Python">
               <TextInput required value={d.kind} onChange={(e) => ed.set({ kind: e.target.value })} />

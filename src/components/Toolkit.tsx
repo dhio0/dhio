@@ -8,6 +8,7 @@ import { ease } from "./motion";
 const KIND: Record<EvidenceKind, string> = {
   project: "Project",
   lab: "Lab",
+  ctf: "CTF",
   cert: "Cert",
   org: "Org",
   course: "Course",
@@ -27,8 +28,9 @@ export function Toolkit({ groups }: { groups: SkillGroup[] }) {
         {(Object.keys(KIND) as EvidenceKind[]).map((k) => (
           <li key={k} className="flex items-center gap-2 font-mono text-[0.7rem] text-ink-3">
             <KindTag kind={k} />
-            {k === "project" && "something I built"}
-            {k === "lab" && "my own SIEM home lab"}
+            {k === "project" && "a tool I built"}
+            {k === "lab" && "home-lab practice"}
+            {k === "ctf" && "a challenge I authored"}
             {k === "cert" && "covered by a certificate"}
             {k === "org" && "CSC R&D work"}
             {k === "course" && "coursework"}
@@ -111,7 +113,9 @@ function KindTag({ kind }: { kind: EvidenceKind }) {
       ? "bg-ink text-paper"
       : kind === "lab"
         ? "bg-accent text-white"
-        : kind === "cert"
+        : kind === "ctf"
+          ? "border border-accent text-accent"
+          : kind === "cert"
           ? "border border-ink text-ink"
           : "bg-paper-2 text-ink-2";
   return <span className={`px-1 py-px text-[0.58rem] tracking-[0.08em] uppercase ${tone}`}>{KIND[kind]}</span>;

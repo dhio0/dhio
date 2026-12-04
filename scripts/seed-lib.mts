@@ -36,6 +36,7 @@ export async function seed(db: Db, { force = false } = {}) {
         evidence: p.evidence,
         stack: p.stack,
         links: p.links,
+        category: p.category,
         showcase: p.showcase ?? null,
         pipeline: p.pipeline ?? null,
         cover: p.cover ?? null,

@@ -15,6 +15,13 @@
       "when": 1796341245229,
       "tag": "0001_add-siem-lab",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796342177376,
+      "tag": "0002_project-category",
+      "breakpoints": true
     }
   ]
 }

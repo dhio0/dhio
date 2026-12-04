@@ -49,7 +49,7 @@ export function Contact({ profile }: { profile: Profile }) {
       />
       <div className="shell relative">
         <div className="mb-6 flex items-center gap-4">
-          <span className="label text-accent">06</span>
+          <span className="label text-accent">08</span>
           <span className="label">Contact</span>
           <motion.div
             className="h-px flex-1 origin-left bg-paper/20"

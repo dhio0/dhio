@@ -8,6 +8,8 @@ export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
   slug: text("slug").notNull().unique(),
   code: text("code").notNull(),
+  /** Where it is shown: "project" (things I built), "lab" (home-lab practice) or "ctf" (challenges I authored). */
+  category: text("category").$type<"project" | "lab" | "ctf">().notNull().default("project"),
   title: text("title").notNull(),
   tagline: text("tagline").notNull(),
   year: text("year").notNull(),

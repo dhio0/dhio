@@ -33,7 +33,7 @@ The same content the site shows is available as JSON:
 |---|---|
 | [`GET /api`](https://dhio-eight.vercel.app/api) | List of endpoints |
 | [`GET /api/profile`](https://dhio-eight.vercel.app/api/profile) | Profile and focus areas |
-| [`GET /api/projects`](https://dhio-eight.vercel.app/api/projects) | All projects, optional `?stack=python` filter |
+| [`GET /api/projects`](https://dhio-eight.vercel.app/api/projects) | Projects, lab and CTF entries; optional `?category=` (`project`, `lab` or `ctf`) and `?stack=python` filters |
 | `GET /api/projects/{slug}` | One project, 404 if unknown |
 | [`GET /api/experience`](https://dhio-eight.vercel.app/api/experience) | Organisations and roles |
 | [`GET /api/certifications`](https://dhio-eight.vercel.app/api/certifications) | Certificates |
